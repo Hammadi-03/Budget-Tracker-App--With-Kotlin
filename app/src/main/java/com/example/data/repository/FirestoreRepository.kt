@@ -1,4 +1,5 @@
 package com.example.data.repository
+import com.example.data.ai.ChatMessage
 
 import com.example.data.model.*
 import com.google.firebase.auth.FirebaseAuth
@@ -17,6 +18,65 @@ class FirestoreRepository(
         get() = auth.currentUser?.uid
 
     private fun getUserDoc() = userId?.let { firestore.collection("users").document(it) }
+
+    suspend fun setOnboardingCompleted() {
+        val userDoc = getUserDoc() ?: return
+        userDoc.set(hashMapOf("onboardingCompleted" to true), com.google.firebase.firestore.SetOptions.merge()).await()
+    }
+
+    fun getOnboardingCompleted(): Flow<Boolean> = callbackFlow {
+        val userDoc = getUserDoc()
+        if (userDoc == null) {
+            trySend(false)
+            return@callbackFlow
+        }
+        val subscription = userDoc.addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                trySend(false)
+                return@addSnapshotListener
+            }
+            trySend(snapshot?.getBoolean("onboardingCompleted") ?: false)
+        }
+        awaitClose { subscription.remove() }
+    }
+
+    fun getChatHistory(): Flow<List<ChatMessage>> = callbackFlow {
+        val userDoc = getUserDoc()
+        if (userDoc == null) {
+            trySend(emptyList())
+            return@callbackFlow
+        }
+        val subscription = userDoc.collection("chats")
+            .orderBy("timestamp", Query.Direction.ASCENDING)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null) {
+                    trySend(emptyList())
+                    return@addSnapshotListener
+                }
+                val messages = snapshot?.documents?.mapNotNull { doc ->
+                    try {
+                        val roleStr = doc.getString("role") ?: "AI"
+                        val role = if (roleStr == "USER") com.example.data.ai.Role.USER else com.example.data.ai.Role.AI
+                        com.example.data.ai.ChatMessage(
+                            role = role,
+                            text = doc.getString("text") ?: ""
+                        )
+                    } catch (e: Exception) { null }
+                } ?: emptyList()
+                trySend(messages)
+            }
+        awaitClose { subscription.remove() }
+    }
+
+    suspend fun saveChatMessage(message: com.example.data.ai.ChatMessage) {
+        val userDoc = getUserDoc() ?: return
+        val data = hashMapOf(
+            "role" to message.role.name,
+            "text" to message.text,
+            "timestamp" to System.currentTimeMillis()
+        )
+        userDoc.collection("chats").add(data).await()
+    }
 
     fun getTransactions(): Flow<List<TransactionEntity>> = callbackFlow {
         val userDoc = getUserDoc()

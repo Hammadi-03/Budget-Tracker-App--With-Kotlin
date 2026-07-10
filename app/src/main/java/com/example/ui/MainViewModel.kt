@@ -1,4 +1,6 @@
 package com.example.ui
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.MutableStateFlow
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -39,6 +41,33 @@ class MainViewModel(
             transactionRepository.getAllTransactions()
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _localOnboardingCompleted = MutableStateFlow(false)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val onboardingCompleted: StateFlow<Boolean> = kotlinx.coroutines.flow.combine(
+        authState.flatMapLatest { user ->
+            if (user != null) {
+                firestoreRepository.getOnboardingCompleted()
+            } else {
+                flowOf(false)
+            }
+        },
+        _localOnboardingCompleted
+    ) { firestore, local ->
+        firestore || local
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
+
+    fun completeOnboarding() {
+        _localOnboardingCompleted.value = true
+        viewModelScope.launch {
+            try {
+                firestoreRepository.setOnboardingCompleted()
+            } catch (e: Exception) {
+                // Ignore for now
+            }
+        }
+    }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val categories: StateFlow<List<CategoryEntity>> = authState.flatMapLatest { user ->

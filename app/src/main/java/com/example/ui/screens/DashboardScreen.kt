@@ -36,7 +36,8 @@ fun DashboardScreen(
     viewModel: MainViewModel,
     onNavigateToAdd: () -> Unit,
     onNavigateToReports: () -> Unit,
-    onNavigateToProfile: () -> Unit
+    onNavigateToProfile: () -> Unit,
+    onNavigateToAiChat: () -> Unit
 ) {
     val transactions by viewModel.transactions.collectAsState()
     val authViewModel: com.example.ui.AuthViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
@@ -67,7 +68,7 @@ fun DashboardScreen(
                     NavigationBarItem(
                         selected = false,
                         onClick = { },
-                        icon = { Icon(Icons.Default.List, contentDescription = "Transactions") },
+                        icon = { Icon(Icons.Default.Menu, contentDescription = "Transactions") },
                         colors = NavigationBarItemDefaults.colors(selectedIconColor = DeepForestGreen, unselectedIconColor = LightGrey, indicatorColor = WarmYellow)
                     )
                     NavigationBarItem(
@@ -102,7 +103,7 @@ fun DashboardScreen(
         ) {
             item {
                 Box {
-                    TopHeader(balance, totalIncome, userEmail ?: "User")
+                    TopHeader(balance, totalIncome, userEmail ?: "User", onNavigateToAiChat)
                     Box(modifier = Modifier.padding(top = 220.dp)) {
                         SummaryCards(totalIncome, totalExpense)
                     }
@@ -119,7 +120,7 @@ fun DashboardScreen(
 }
 
 @Composable
-fun TopHeader(balance: BigDecimal, totalIncome: BigDecimal, displayName: String) {
+fun TopHeader(balance: BigDecimal, totalIncome: BigDecimal, displayName: String, onNavigateToAiChat: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -139,11 +140,11 @@ fun TopHeader(balance: BigDecimal, totalIncome: BigDecimal, displayName: String)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(
-                    modifier = Modifier.size(40.dp).background(DarkGreenCard, CircleShape).border(1.dp, LightGrey.copy(alpha = 0.2f), CircleShape),
+                    modifier = Modifier.size(40.dp).background(DarkGreenCard, CircleShape).border(1.dp, LightGrey.copy(alpha = 0.2f), CircleShape).clickable(onClick = onNavigateToAiChat),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(modifier = Modifier.size(8.dp).background(WarmYellow, CircleShape).border(1.dp, DeepForestGreen, CircleShape).align(Alignment.TopEnd).offset(x = (-4).dp, y = 4.dp))
-                    Icon(Icons.Default.Notifications, contentDescription = "Notifications", tint = PureWhite, modifier = Modifier.size(20.dp))
+                    Icon(Icons.Default.AutoAwesome, contentDescription = "AI Advisor", tint = WarmYellow, modifier = Modifier.size(20.dp))
                 }
                 Box(
                     modifier = Modifier.size(40.dp).border(2.dp, WarmYellow, CircleShape).padding(2.dp).background(SkyBlue, CircleShape),
@@ -153,6 +154,7 @@ fun TopHeader(balance: BigDecimal, totalIncome: BigDecimal, displayName: String)
                 }
             }
         }
+
         Spacer(modifier = Modifier.height(32.dp))
         Text("Total Balance", color = LightGrey, fontSize = 14.sp, fontWeight = FontWeight.Medium)
         Text("$%,.2f".format(balance.toDouble()), color = PureWhite, fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = (-1).sp)

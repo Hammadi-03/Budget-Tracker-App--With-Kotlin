@@ -30,4 +30,8 @@ class AppContainer(context: Context) {
     val exchangeRateRepository: ExchangeRateRepository by lazy {
         ExchangeRateRepository(database.exchangeRateDao())
     }
+    
+    val aiService: com.example.data.ai.AiService by lazy {
+        com.example.data.ai.GeminiAiService()
+    }
 }

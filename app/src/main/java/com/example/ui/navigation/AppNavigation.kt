@@ -1,4 +1,7 @@
 package com.example.ui.navigation
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -40,12 +43,49 @@ fun AppNavigation(modifier: Modifier = Modifier) {
                 }
             })
         }
+        composable("story_onboarding") {
+            StoryOnboardingScreen(onFinish = {
+                viewModel.completeOnboarding()
+                navController.navigate("home") {
+                    popUpTo("story_onboarding") { inclusive = true }
+                }
+            })
+        }
         composable("home") {
+            val onboardingCompleted by viewModel.onboardingCompleted.collectAsState()
+            val authViewModel: com.example.ui.AuthViewModel = viewModel()
+            val authState by authViewModel.authState.collectAsState()
+
+            // Wait a moment for firestore data to load, if we are logged in and onboarding is not complete, redirect
+            LaunchedEffect(onboardingCompleted) {
+                if (authViewModel.isUserLoggedIn() && !onboardingCompleted) {
+                    // Small delay to ensure we are actually not onboarded vs just initial state
+                    kotlinx.coroutines.delay(500)
+                    if (!viewModel.onboardingCompleted.value) {
+                        navController.navigate("story_onboarding") {
+                            popUpTo("home") { inclusive = true }
+                        }
+                    }
+                }
+            }
+            
             DashboardScreen(
                 viewModel = viewModel,
                 onNavigateToAdd = { navController.navigate("add_transaction") },
                 onNavigateToReports = { navController.navigate("reports") },
-                onNavigateToProfile = { navController.navigate("profile") }
+                onNavigateToProfile = { navController.navigate("profile") },
+                onNavigateToAiChat = { navController.navigate("ai_chat") }
+            )
+        }
+        composable("ai_chat") {
+            val aiViewModel: com.example.ui.AiViewModel = viewModel(
+                factory = com.example.ui.AiViewModel.provideFactory(
+                    app, viewModel
+                )
+            )
+            AiChatScreen(
+                viewModel = aiViewModel,
+                onBack = { navController.popBackStack() }
             )
         }
         composable("add_transaction") {
