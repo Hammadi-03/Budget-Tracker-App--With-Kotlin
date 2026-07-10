@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "609765023567",
+    "project_id": "budgetku-52614",
+    "storage_bucket": "budgetku-52614.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:609765023567:android:e380e0cebdf27af98c6f3a",
+        "android_client_info": {
+          "package_name": "com.aistudio.budgetku.kznmb"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAsGkUEJjCD9AFpGLnk5nwosTwz9nLHOCY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

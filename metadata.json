@@ -1,0 +1,6 @@
+{
+  "name": "BudgetKu",
+  "description": "A personal finance tracker designed for college students and young professionals.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

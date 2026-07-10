@@ -1,11 +1,24 @@
-<div align="center">
+# BudgetKu
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A personal finance tracker designed for college students and young professionals.
 
-  <h1>Built with AI Studio</h2>
+## Features
+* **Multi-Currency Support:** Track income and expenses in USD, EUR, GBP, QAR, AED, SAR, KWD, IDR, and MYR.
+* **Offline-First Room Database:** All transactions, goals, and categories are saved locally for offline support.
+* **Visual Reports:** Analyze your spending with beautiful custom-drawn Material 3 charts.
+* **Modern UI:** Built fully in Jetpack Compose, adopting a custom Deep Forest Green and Warm Yellow palette.
+* **Firebase Authentication:** Built-in email/password authentication flow with auto-login capabilities.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Setup & Run Instructions
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+### 1. Firebase Integration (MANDATORY FOR AUTH)
+To enable cloud sync and real authentication:
+1. Create a Firebase Project in the Firebase Console.
+2. Add an Android app with the package name `com.aistudio.budgetku.kznmb`.
+3. Enable **Authentication** (Email/Password) in the Firebase Console.
+4. Download the `google-services.json` file.
+5. **Upload the `google-services.json` file** directly into the `app/` directory of this workspace using the file explorer.
+6. Rebuild and launch.
 
-</div>
+## Financial Accuracy
+All monetary calculations in the `DashboardScreen` and `ExchangeRateRepository` use `BigDecimal` to ensure absolute precision, avoiding the floating-point inaccuracies typical of `Double` or `Float`.
