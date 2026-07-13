@@ -1,4 +1,8 @@
 package com.example.ui.screens
+import androidx.compose.material.icons.filled.DateRange
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.rememberScrollState
@@ -35,6 +39,10 @@ fun AddTransactionScreen(viewModel: MainViewModel, onBack: () -> Unit) {
     var selectedCategory by remember { mutableStateOf<CategoryEntity?>(null) }
     var categoryExpanded by remember { mutableStateOf(false) }
     var showError by remember { mutableStateOf(false) }
+    var showDatePicker by remember { mutableStateOf(false) }
+    var selectedDateMillis by remember { mutableStateOf(System.currentTimeMillis()) }
+    val dateFormat = remember { SimpleDateFormat("MMM dd, yyyy", Locale.getDefault()) }
+    val dateString = remember(selectedDateMillis) { dateFormat.format(Date(selectedDateMillis)) }
 
     LaunchedEffect(categories) {
         if (selectedCategory == null && categories.isNotEmpty()) {
@@ -177,6 +185,49 @@ fun AddTransactionScreen(viewModel: MainViewModel, onBack: () -> Unit) {
             )
             Spacer(modifier = Modifier.height(32.dp))
             
+            OutlinedTextField(
+                value = dateString,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Date") },
+                trailingIcon = {
+                    IconButton(onClick = { showDatePicker = true }) {
+                        Icon(Icons.Default.DateRange, contentDescription = "Select Date")
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = DeepForestGreen,
+                    focusedLabelColor = DeepForestGreen
+                )
+            )
+            Spacer(modifier = Modifier.height(32.dp))
+            
+            if (showDatePicker) {
+                val datePickerState = rememberDatePickerState(initialSelectedDateMillis = selectedDateMillis)
+                DatePickerDialog(
+                    onDismissRequest = { showDatePicker = false },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            datePickerState.selectedDateMillis?.let {
+                                selectedDateMillis = it
+                            }
+                            showDatePicker = false
+                        }) {
+                            Text("OK")
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showDatePicker = false }) {
+                            Text("Cancel")
+                        }
+                    }
+                ) {
+                    DatePicker(state = datePickerState)
+                }
+            }
+            
             if (showError) {
                 Text("Please enter a valid amount and description.", color = ExpenseRed, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(8.dp))
@@ -194,7 +245,7 @@ fun AddTransactionScreen(viewModel: MainViewModel, onBack: () -> Unit) {
                                 baseAmount = amount, // Simplification for MVP
                                 description = description,
                                 categoryId = selectedCategory?.id ?: 1,
-                                date = System.currentTimeMillis()
+                                date = selectedDateMillis
                             )
                         )
                         onBack()
